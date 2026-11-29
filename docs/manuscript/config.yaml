@@ -55,7 +55,7 @@ keywords:
 
 rendering:
   # Keep title, authors, DOI, and cover art on a single title page.
-  cover_height_fraction: 0.32
+  cover_height_fraction: 0.28
 
 metadata:
   license: "MIT"
