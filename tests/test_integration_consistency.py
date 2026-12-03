@@ -260,8 +260,14 @@ def test_rendered_figures_registry_and_references_are_consistent():
     figure_refs = set(re.findall(r"@fig:([A-Za-z0-9_]+)", text))
     assert registry_stems == png_stems == registry_labels == figure_refs
     assert tuple(entry["generator"] for entry in registry) == FIGURE_GENERATOR_NAMES
-    assert all(entry["long_description"] for entry in registry)
-    assert all((PROJECT_ROOT / entry["long_description"]).exists() for entry in registry)
+    for entry in registry:
+        sidecar = PROJECT_ROOT / entry["long_description_path"]
+        assert sidecar.is_file()
+        _, _, sidecar_body = sidecar.read_text().partition("\n\n")
+        assert entry["long_description"] == sidecar_body.replace("`", "").strip()
+        assert "Reading order:" in entry["long_description"]
+        assert "Caveat:" in entry["long_description"]
+        assert "Evidence boundary:" in entry["long_description"]
     artifact_audit = json.loads((PROJECT_ROOT / "output" / "figures" / "figure_artifact_audit.json").read_text())
     assert artifact_audit["score"] == 1.0
     provenance = json.loads((PROJECT_ROOT / "output" / "data" / "provenance_manifest.json").read_text())
