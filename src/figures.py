@@ -77,6 +77,7 @@ FIGURE_FOOTER = (
 )
 
 FIGURE_REGISTRY: list[dict[str, str]] = []
+FIGURE_LONG_DESCRIPTIONS = figure_long_description_map()
 TAXONOMY_CELL_LABEL_MAX_CHARS = 20
 TAXONOMY_CELL_LABEL_MAX_LINES = 3
 CLAIM_LEDGER_LABEL_MAX_CHARS = 28
@@ -195,6 +196,7 @@ def register_figure(
     spec = figure_spec_by_generator(generator)
     if label != spec.label or Path(png).name != spec.filename:
         raise RuntimeError(f"figure registration does not match typed spec for {generator}")
+    _, _, description_body = FIGURE_LONG_DESCRIPTIONS[spec.filename].partition("\n\n")
     FIGURE_REGISTRY.append(
         {
             "label": label,
@@ -210,7 +212,8 @@ def register_figure(
             "method_source_family": spec.method_source_family,
             "accessibility_description": spec.accessibility_description,
             "placement": spec.placement,
-            "long_description": f"output/figures/long_descriptions/{Path(spec.filename).stem}.md",
+            "long_description": description_body.replace("`", "").strip(),
+            "long_description_path": f"output/figures/long_descriptions/{Path(spec.filename).stem}.md",
         }
     )
 
@@ -2582,7 +2585,7 @@ def _validate_generator_catalog() -> None:
 def _write_long_description_sidecars(out_dir: Path) -> None:
     sidecar_dir = out_dir / "long_descriptions"
     sidecar_dir.mkdir(parents=True, exist_ok=True)
-    for filename, description in figure_long_description_map().items():
+    for filename, description in FIGURE_LONG_DESCRIPTIONS.items():
         (sidecar_dir / f"{Path(filename).stem}.md").write_text(description)
 
 

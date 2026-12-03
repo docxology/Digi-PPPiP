@@ -143,7 +143,10 @@ def audit_figure_artifacts(
     generators = [entry.get("generator", "") for entry in registry]
     refs = _figure_refs(manuscript_text)
     files = [_figure_path(figure_dir, entry.get("png", "")) for entry in registry]
-    sidecars = [_sidecar_path(figure_dir, entry.get("long_description", "")) for entry in registry]
+    sidecars = [
+        _sidecar_path(figure_dir, entry.get("long_description_path", entry.get("long_description", "")))
+        for entry in registry
+    ]
     registered_stems = {Path(png).stem for png in pngs}
     actual_stems = {path.stem for path in figure_dir.glob("*.png")}
     dimensions = [_png_dimensions(path) for path in files]
