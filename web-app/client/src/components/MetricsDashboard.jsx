@@ -1,5 +1,3 @@
-import React, { useEffect, useState } from 'react';
-
 const MetricsDashboard = ({ freeEnergy, ibs, entropy }) => {
   // We'll normalize these values to 0-100% for the progress bars
   
