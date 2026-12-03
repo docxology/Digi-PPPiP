@@ -2,7 +2,7 @@
 
 The React client in `web-app/client/` uses Vite. The Node.js server in `web-app/server/` relays drawing, undo, cursor, and presence events through Socket.IO. The demonstration uses a shared broadcast canvas. Use an isolated local test environment and synthetic marks.
 
-Use Node.js 24 LTS with its bundled npm. Start the relay from a terminal at the repository root.
+Use Node.js 26.14.0 LTS with its bundled npm, as recorded in the repository root's `.node-version`. Start the relay from a terminal at the repository root.
 
 ```sh
 cd web-app/server
