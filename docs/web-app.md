@@ -22,4 +22,6 @@ Open [http://localhost:5173](http://localhost:5173) in two browser tabs. Both ta
 
 The relay accepts `http://localhost:5173` by default. Keep this exact URL for the local demo. Vite exits if port `5173` is unavailable. The client connects to the page's hostname on port `3001` by default. Set `VITE_SERVER_URL` when the relay uses a different address.
 
+After both dependency installs, run `npm test` in `web-app/server/` to check that two local Socket.IO clients can relay a synthetic stroke.
+
 From the client directory, `npm run lint` checks the client source and `npm run build` writes the production bundle to `dist/`. The dashboard illustrates simulated free energy, synchrony, and entropy. The tracked screenshots illustrate the interface and serve as inputs to manuscript figure generation.
