@@ -1,7 +1,25 @@
 # Local drawing demo
 
-The React client in `web-app/client/` uses Vite. The Node.js server in `web-app/server/` relays drawing, undo, cursor, and presence events through Socket.IO. The demonstration uses a shared broadcast canvas. Use a local test environment and synthetic marks.
+The React client in `web-app/client/` uses Vite. The Node.js server in `web-app/server/` relays drawing, undo, cursor, and presence events through Socket.IO. The demonstration uses a shared broadcast canvas. Use an isolated local test environment and synthetic marks.
 
-Use Node.js 24 for the client and relay. This meets the engine requirements in both checked-in lockfiles. Install from each component's npm lockfile with `npm ci`. To preview the demo locally, run `node index.js` from `web-app/server/` and `npm run dev -- --host 127.0.0.1` from `web-app/client/`. Use an isolated local environment for the relay. The server defaults to port `3001`. The frontend defaults to port `5173` and connects to port `3001` on the page's hostname unless configured with `VITE_SERVER_URL`.
+Use Node.js 24 LTS with its bundled npm. Start the relay from a terminal at the repository root.
 
-From the client directory, `npm run lint` checks source and `npm run build` generates `dist/`. Those commands do not start the server. The dashboard illustrates simulated free energy, synchrony, and entropy. The tracked screenshots illustrate the interface and serve as inputs to manuscript figure generation.
+```sh
+cd web-app/server
+npm ci
+node index.js
+```
+
+Start the Vite client from a second terminal at the repository root.
+
+```sh
+cd web-app/client
+npm ci
+npm run dev -- --host localhost --port 5173 --strictPort
+```
+
+Open [http://localhost:5173](http://localhost:5173) in two browser tabs. Both tabs should show **Dyad Coupled** when the relay connects them. Draw a synthetic stroke in one tab and check that it appears in the other.
+
+The relay accepts `http://localhost:5173` by default. Keep this exact URL for the local demo. Vite exits if port `5173` is unavailable. The client connects to the page's hostname on port `3001` by default. Set `VITE_SERVER_URL` when the relay uses a different address.
+
+From the client directory, `npm run lint` checks the client source and `npm run build` writes the production bundle to `dist/`. The dashboard illustrates simulated free energy, synchrony, and entropy. The tracked screenshots illustrate the interface and serve as inputs to manuscript figure generation.
