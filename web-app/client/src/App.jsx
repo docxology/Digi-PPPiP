@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import io from 'socket.io-client';
 import Canvas from './components/Canvas';
 import MetricsDashboard from './components/MetricsDashboard';
@@ -27,7 +27,11 @@ function generateNickname() {
 }
 
 function App() {
-  const [socket, setSocket] = useState(null);
+  const [socket] = useState(() => io(SERVER_URL, {
+    autoConnect: false,
+    forceNew: true,
+    reconnectionAttempts: 10,
+  }));
   const [partnerCount, setPartnerCount] = useState(0);
   const [myColor, setMyColor] = useState(COLORS[0]);
   const [theme, setTheme] = useState(THEMES[0]);
@@ -54,37 +58,36 @@ function App() {
   const [entropy, setEntropy] = useState(2.0);
 
   useEffect(() => {
-    // Connect to the local Socket.IO signaling server
-    const newSocket = io(SERVER_URL, { reconnectionAttempts: 10 });
-    setSocket(newSocket);
-
-    newSocket.on('connect', () => setConnectionStatus('connected'));
-    newSocket.on('disconnect', () => setConnectionStatus('disconnected'));
-    newSocket.on('connect_error', () => setConnectionStatus('disconnected'));
-
-    newSocket.on('partner_status', (data) => {
-      setPartnerCount(data.partnerCount);
+    const handleDisconnected = () => setConnectionStatus('disconnected');
+    const listeners = Object.entries({
+      connect: () => setConnectionStatus('connected'),
+      disconnect: handleDisconnected,
+      connect_error: handleDisconnected,
+      partner_status: ({ partnerCount }) => setPartnerCount(partnerCount),
+      cursor_move: ({ id, x, y, nickname }) => {
+        setRemoteCursors(prev => ({ ...prev, [id]: { x, y, nickname } }));
+      },
+      cursor_remove: ({ id }) => {
+        setRemoteCursors(prev => {
+          const next = { ...prev };
+          delete next[id];
+          return next;
+        });
+      },
     });
 
-    newSocket.on('cursor_move', (data) => {
-      setRemoteCursors(prev => ({
-        ...prev,
-        [data.id]: { x: data.x, y: data.y, nickname: data.nickname }
-      }));
-    });
-
-    newSocket.on('cursor_remove', (data) => {
-      setRemoteCursors(prev => {
-        const next = { ...prev };
-        delete next[data.id];
-        return next;
-      });
-    });
+    for (const [event, listener] of listeners) {
+      socket.on(event, listener);
+    }
+    socket.connect();
 
     return () => {
-      newSocket.disconnect();
+      for (const [event, listener] of listeners) {
+        socket.off(event, listener);
+      }
+      socket.disconnect();
     };
-  }, []);
+  }, [socket]);
 
   useEffect(() => {
     const metricsInterval = setInterval(() => {

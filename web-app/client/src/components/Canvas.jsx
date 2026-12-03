@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState, useImperativeHandle, forwardRef } from 'react';
+import { useRef, useEffect, useEffectEvent, useState, useImperativeHandle, forwardRef } from 'react';
 
 const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvasBg, onDraw }, ref) => {
   const canvasRef = useRef(null);
@@ -116,6 +116,10 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     }
   }));
 
+  const drawRemotePath = useEffectEvent(({ x0, y0, x1, y1, color, brushStyle, strokeId, userId }) => {
+    drawOnCanvas(x0, y0, x1, y1, color, brushStyle, strokeId, userId);
+  });
+
   useEffect(() => {
     const canvas = canvasRef.current;
     
@@ -157,8 +161,7 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     // Listen for incoming remote drawing events
     if (socket) {
       socket.on('draw_path', (data) => {
-        const { x0, y0, x1, y1, color: remoteColor, brushStyle: remoteStyle, strokeId, userId: remoteUserId } = data;
-        drawOnCanvas(x0, y0, x1, y1, remoteColor, remoteStyle, strokeId, remoteUserId, false);
+        drawRemotePath(data);
       });
       
       socket.on('undo_stroke', (data) => {
