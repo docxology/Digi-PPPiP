@@ -1,4 +1,4 @@
-import { useRef, useEffect, useEffectEvent, useState, useImperativeHandle, forwardRef } from 'react';
+import { useRef, useCallback, useEffect, useEffectEvent, useState, useImperativeHandle, forwardRef } from 'react';
 
 const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvasBg, onDraw }, ref) => {
   const canvasRef = useRef(null);
@@ -11,7 +11,8 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
   const segmentsRef = useRef([]);
   const currentStrokeIdRef = useRef(null);
 
-  const redrawCanvas = () => {
+  const backgroundRef = useRef(canvasBg);
+  const redrawCanvas = useCallback(() => {
     const canvas = canvasRef.current;
     const ctx = contextRef.current;
     if (!ctx || !canvas) return;
@@ -19,6 +20,11 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     // Clear canvas
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     
+    if (backgroundRef.current && backgroundRef.current !== 'transparent') {
+      ctx.fillStyle = backgroundRef.current;
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+    }
+
     // Redraw all segments
     segmentsRef.current.forEach(seg => {
       ctx.beginPath();
@@ -47,7 +53,7 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
       ctx.closePath();
       ctx.shadowBlur = 0; // Reset for next stroke
     });
-  };
+  }, []);
 
   useImperativeHandle(ref, () => ({
     undo: () => {
@@ -69,20 +75,8 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     exportPNG: () => {
       if (!canvasRef.current) return;
       
-      const canvas = canvasRef.current;
-      const exportCanvas = document.createElement('canvas');
-      exportCanvas.width = canvas.width;
-      exportCanvas.height = canvas.height;
-      const ctx = exportCanvas.getContext('2d');
-      
-      if (canvasBg && canvasBg !== 'transparent') {
-        ctx.fillStyle = canvasBg;
-        ctx.fillRect(0, 0, exportCanvas.width, exportCanvas.height);
-      }
-      
-      ctx.drawImage(canvas, 0, 0);
-      const dataUrl = exportCanvas.toDataURL('image/png');
-      
+      const dataUrl = canvasRef.current.toDataURL('image/png');
+
       const a = document.createElement('a');
       a.href = dataUrl;
       a.download = 'digi-ppppip-canvas.png';
@@ -116,6 +110,11 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     }
   }));
 
+  useEffect(() => {
+    backgroundRef.current = canvasBg;
+    redrawCanvas();
+  }, [canvasBg, redrawCanvas]);
+
   const drawRemotePath = useEffectEvent(({ x0, y0, x1, y1, color, brushStyle, strokeId, userId }) => {
     drawOnCanvas(x0, y0, x1, y1, color, brushStyle, strokeId, userId);
   });
@@ -137,11 +136,11 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
     context.lineJoin = 'round';
     context.lineWidth = 4;
     contextRef.current = context;
+    redrawCanvas();
 
     // Handle window resize
     const handleResize = () => {
       const parentRect = canvas.parentElement.getBoundingClientRect();
-      const imageData = context.getImageData(0, 0, canvas.width, canvas.height);
       
       canvas.width = parentRect.width * dpr;
       canvas.height = parentRect.height * dpr;
@@ -149,10 +148,6 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
       context.lineCap = 'round';
       context.lineJoin = 'round';
       
-      context.putImageData(imageData, 0, 0);
-      
-      // Wait, during a resize the strokes would technically scale weirdly or get lost if we just putImageData.
-      // Since we now store segments, we can actually just redraw!
       redrawCanvas();
     };
 
@@ -177,7 +172,7 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
         socket.off('undo_stroke');
       }
     };
-  }, [socket]);
+  }, [socket, redrawCanvas]);
 
   const drawOnCanvas = (x0, y0, x1, y1, strokeColor, style, strokeId, strokeUserId, emit = false) => {
     if (!contextRef.current) return;
