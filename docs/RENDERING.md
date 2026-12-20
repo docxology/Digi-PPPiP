@@ -13,6 +13,13 @@ uv run --locked --no-sync python scripts/z_generate_manuscript_variables.py
 
 The figure script uses deterministic conceptual cases and the supplied demo images. The hydrator reads the generated metrics and writes resolved sources in `output/manuscript/`. Missing metrics fail the hydration. The scripts use local files and do not recruit study participants or obtain measurement data.
 
+The fresh `output/figures/figure_registry.json` includes a `filename` relative
+to `output/figures/` and alternative text for each figure. For example,
+`fig:evolution_timeline` uses `evolution_timeline.png`. The retained registry
+uses a legacy `png` field. Reusing it can cause Stage 03 to reject a registry
+entry even when the PNG is present. Generate the figures and hydrate the
+manuscript in the sparse checkout before starting Template.
+
 Use a separate [Template checkout](https://github.com/docxology/template/tree/87704feae0a4490ef7dad9c931d268e8c30273c2) at `87704feae0a4490ef7dad9c931d268e8c30273c2`, with Pandoc, pandoc-crossref, and LaTeX from the [Template run guide](https://github.com/docxology/template/blob/87704feae0a4490ef7dad9c931d268e8c30273c2/docs/RUN_GUIDE.md). Set `digi_checkout` to the absolute Digi-PPPiP checkout path. Run from Template with a fresh project slot.
 
 ```sh
