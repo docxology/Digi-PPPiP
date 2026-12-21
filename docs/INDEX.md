@@ -4,6 +4,7 @@
 - [Manuscript sources](manuscript/README.md) and [authoring syntax](manuscript/SYNTAX.md)
 - [Software and evidence architecture](ARCHITECTURE.md)
 - [Figure production and registry](FIGURES.md)
+- [Figure and manuscript interfaces](api/README.md)
 - [Standalone tests and coverage](TESTING.md)
 - [Scholarship and claim boundaries](SCHOLARSHIP.md)
 - [Local drawing demo](web-app.md)
