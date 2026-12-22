@@ -3,29 +3,27 @@
 This document maps `src/` to the manuscript, explains the data flow that turns
 tested primitives into rendered prose, and describes the governance layers.
 
-## Layer model
+## Artifact ownership
 
-```
- src/ (pure tested primitives)
-   └── metrics.py          SINGLE numeric authority (covered, tested)
-         └── figures.py    rendering workflow ONLY (coverage-omitted)
-              └── output/figures/*.png + figure_registry.json + artifact audit
-   └── manuscript_outputs.py + manuscript_variables.py   {{TOKEN}} hydration
-        └── output/data/*.json
- docs/manuscript/  ← Pandoc chapters reference the generated tokens, figures, sources
-```
+[The figure runner](api/README.md#checkout-entry-points) calls the ordered
+generators, writes the registry, long descriptions and artifact audit, and
+serializes the metrics returned by `compute_all_metrics()` into
+`output/data/digippppip_metrics.json`. The metric calculation is maintained
+in [`src/metrics.py`](../src/metrics.py). The figure workflow packages its
+results for later use.
 
-Two hard rules keep this deterministic and auditable:
+[`generate_variables(project_root, require_metrics=True)`](../src/manuscript_variables.py)
+returns a dictionary. With strict metrics enabled, a missing metrics
+file raises `FileNotFoundError` and missing required result keys raise
+`KeyError`. [`generate_manuscript_outputs(project_root)`](../src/manuscript_outputs.py)
+uses that dictionary to write `output/data/manuscript_variables.json`,
+hydrate `output/manuscript/`, and write the companion records. The pinned
+Template renderer reads the prepared manuscript and generated figure assets.
 
-1. **Every manuscript-bound scalar is computed in `src/metrics.py`** from the
-   tested primitive layer (`taxonomy`, `active_inference`, `hyperscanning`,
-   etc.) and serialized to `output/data/digippppip_metrics.json`.
-   `src/figures.py` never computes a scalar itself — its only contact with
-   metrics is to call `metrics.compute_all_metrics()` and write the JSON.
-2. **`src/figures.py` is intentionally coverage-omitted** (it renders PNGs and
-   registries). The meaning-bearing figure contract lives in the *covered*,
-   tested modules (`src/figure_catalog.py`, `src/figure_methods.py`) so that
-   the semantics are enforced even though the plotting code is not.
+The [coverage gate](TESTING.md#coverage-gate) omits the rendering workflow
+module `src/figures.py`. The covered figure catalog, methods, and artifact
+audit modules own the metadata and audit contracts. The integration tests
+check the generated registry, PNGs, and manuscript references.
 
 ## Module map
 
@@ -49,7 +47,7 @@ Two hard rules keep this deterministic and auditable:
 | `figure_catalog.py` | typed figure specs + long-description text | `src/figure_catalog.py` |
 | `figure_artifact_audit.py` | artifact-level PNG / registry / reference checks | `src/figure_artifact_audit.py` |
 | `evidence.py` | evidence-synthesis graph (domains → dimensions) | — |
-| `metrics.py` | composes all of the above into the single metric authority | `tests/` |
+| `metrics.py` | computes the result data written to the metrics JSON | `tests/` |
 | `figures.py` | rendering workflow (coverage-omitted) | `src/figure_catalog.py` |
 | `manuscript_variables.py` | `{{TOKEN}}` hydrator | `tests/` |
 | `manuscript_outputs.py` | render-preparation artifacts (ledgers, resolutions) | `tests/` |
@@ -58,22 +56,15 @@ Two hard rules keep this deterministic and auditable:
 For details on the figure layer see [`FIGURES.md`](FIGURES.md); for the
 data-provenance and scholarship layers see [`SCHOLARSHIP.md`](SCHOLARSHIP.md).
 
-## Numeric-authority data flow
+## Project output provenance
 
-```
-src/metrics.py
-   └─ compute_all_metrics()  (deterministic given an experiment config)
-        └─ output/data/digippppip_metrics.json
-   src/manuscript_variables.py
-   └─ generate_variables(require_metrics=True)
-        └─ output/data/manuscript_variables.json
-   docs/manuscript/*.md  {{RESULT_*}} tokens
-        └─ (template render) final PDF/HTML
-```
-
-`require_metrics=True` makes the hydrator fail instead of emitting `"N/A"` if a
-result-derived token's artifact is missing, so stale or partial outputs cannot
-silently leak placeholder values into a render.
+[`src/provenance.py`](../src/provenance.py) writes
+`output/data/provenance_manifest.json` after figure generation and
+manuscript preparation. Its dictionary includes `generated_at`,
+`config_hash`, `metrics_hash`, `figure_registry_hash`, `manuscript_hash`,
+and an `outputs` inventory. Each output group records a file count and a list of checkout-relative
+file paths from the time of the manifest pass.
+The [reader workflow](RENDERING.md) validates the separate rendered outputs.
 
 ## Governance layers
 
