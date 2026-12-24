@@ -179,8 +179,17 @@ def test_sidecar_path_rejects_absolute_paths():
 
     with pytest.raises(ValueError):
         _sidecar_path(Path("output/figures"), "/etc/passwd")
+    # Paths containing '..' that resolve outside the figure tree are rejected.
+    with pytest.raises(ValueError):
+        _sidecar_path(Path("output/figures"), "output/figures/../../docs/private.md")
+    with pytest.raises(ValueError):
+        _sidecar_path(Path("output/figures"), "long_descriptions/../../docs/private.md")
+    with pytest.raises(ValueError):
+        _sidecar_path(Path("output/figures"), "../private.md")
     # Relative output/figures paths are still accepted.
     assert _sidecar_path(Path("output/figures"), "output/figures/long_descriptions/demo.md").name == "demo.md"
+    assert _sidecar_path(Path("output/figures"), "output/figures/demo.md").name == "demo.md"
+    assert _sidecar_path(Path("output/figures"), "demo.md").name == "demo.md"
 
 
 def test_png_parsing_edge_branches(tmp_path):

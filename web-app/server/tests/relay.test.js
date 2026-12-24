@@ -18,10 +18,10 @@ async function readRelayPort(relay) {
   assert.fail('Relay exited before reporting its port');
 }
 
-async function startRelay(context) {
-  const relayEnv = { ...process.env, PORT: '0', RELAY_HOST: 'localhost' };
+async function startRelay(context, overrides = {}) {
+  const relayEnv = { ...process.env, PORT: '0', RELAY_HOST: 'localhost', ...overrides };
   for (const setting of ['CORS_ORIGIN', 'MAX_CONNECTIONS', 'RATE_LIMIT', 'RATE_LIMIT_ENABLED']) {
-    delete relayEnv[setting];
+    if (!(setting in overrides)) delete relayEnv[setting];
   }
   const relay = spawn(process.execPath, [join(__dirname, '..', 'index.js')], {
     env: relayEnv,
@@ -38,7 +38,7 @@ async function startRelay(context) {
 
   await once(relay, 'spawn', { signal: context.signal });
   const port = await readRelayPort(relay);
-  const connectPeer = async () => {
+  const makePeer = () => {
     const peer = io(`http://localhost:${port}`, {
       autoConnect: false,
       forceNew: true,
@@ -46,12 +46,16 @@ async function startRelay(context) {
       extraHeaders: { Origin: 'http://localhost:5173' },
     });
     peers.push(peer);
+    return peer;
+  };
+  const connectPeer = async () => {
+    const peer = makePeer();
     const ready = once(peer, 'connect', { signal: context.signal });
     peer.connect();
     await ready;
     return peer;
   };
-  return { connectPeer };
+  return { makePeer, connectPeer };
 }
 
 test('relays a synthetic drawing segment to a second local client', { timeout: 10_000 }, async (context) => {
@@ -100,4 +104,48 @@ test('clear_canvas broadcasts to the partner without echoing to the sender', { t
   assert.deepEqual(await received, [{}]);
   await new Promise((resolve) => setTimeout(resolve, 100));
   assert.equal(echoed, false);
+});
+
+test('a rejected connection frees its MAX_CONNECTIONS slot for later clients', { timeout: 10_000 }, async (context) => {
+  const { makePeer, connectPeer } = await startRelay(context, { MAX_CONNECTIONS: '1' });
+  const first = await connectPeer();
+
+  const rejected = makePeer();
+  const serverFull = once(rejected, 'server_full', { signal: context.signal });
+  const rejectedDisconnected = once(rejected, 'disconnect', { signal: context.signal });
+  rejected.connect();
+  assert.equal((await serverFull)[0].message, 'server connection limit reached');
+  await rejectedDisconnected;
+
+  first.disconnect();
+  await new Promise((resolve) => setTimeout(resolve, 100));
+
+  // A later client must be able to take the slot freed by the first client;
+  // retry briefly in case the relay is still processing the disconnect.
+  let accepted = false;
+  for (let attempt = 0; attempt < 10 && !accepted; attempt += 1) {
+    const later = makePeer();
+    const outcome = await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => reject(new Error('relay did not respond')), 2_000);
+      const settle = (value) => {
+        clearTimeout(timer);
+        later.off('server_full', onFull);
+        later.off('partner_status', onStatus);
+        resolve(value);
+      };
+      const onFull = () => settle('full');
+      const onStatus = () => settle('accepted');
+      later.once('server_full', onFull);
+      later.once('partner_status', onStatus);
+      later.connect();
+    });
+    if (outcome === 'accepted') {
+      accepted = true;
+    } else {
+      later.disconnect();
+      await new Promise((resolve) => setTimeout(resolve, 50));
+    }
+  }
+
+  assert.equal(accepted, true);
 });

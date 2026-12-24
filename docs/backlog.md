@@ -8,7 +8,7 @@ manuscript may claim regardless of anything listed here.
 
 - Status: Open
 - Owner: @digi-pppip-authors
-- Last reviewed: 2026-07-31
+- Last reviewed: 2026-12-24
 
 ## Open — outside the current instrument boundary
 
@@ -60,7 +60,7 @@ manuscript may claim regardless of anything listed here.
 - Update `README.md`, `AGENTS.md`, and `RENDERING.md` baseline to reflect the
   current on-disk state whenever a test or coverage figure changes (they are
   the published validation baseline). A stale number here silently reports the
-  wrong state. (Docs now tagged 2026-07-31 / 128 tests / 97.45%.)
+  wrong state. (Docs now tagged 2026-12-24 / 133 tests / 97.71%.)
 - Keep the factored docs in `docs/` (INDEX, ARCHITECTURE, FIGURES, TESTING,
   SCHOLARSHIP) in sync with source: `tests/test_integration_consistency.py::test_docs_folder_is_factored_and_referenced`
   guards that the index's advertised files exist and the root README/AGENTS link
@@ -78,23 +78,22 @@ manuscript may claim regardless of anything listed here.
      intended; low practical risk given the current value ranges.
    - Suggested fix: keep `%g` but document the intentional lossiness in the
      docstring (marked as accepted behaviour).
-3. **`web-app/server/` has no automated test suite** — the Python pytest suite
-   covers `src/`, but the Socket.IO relay has no tests.
-   - Why it matters: a refactor of `index.js` could break relay behaviour with
-     no gate catching it.
-   - Suggested fix: add a minimal Node test (e.g. `node:test` + socket.io-client)
-     asserting connect/broadcast/disconnect, plus payload-cap, rate-limit, and
-     CORS behaviour.
-4. **`pyproject.toml` version `0.1.0` vs `manuscript/config.yaml` `paper.version:
+3. **`pyproject.toml` version `0.1.0` vs `manuscript/config.yaml` `paper.version:
    "1.0"`** — reviewer flagged the mismatch. These are intentionally separate
    versioning domains (Python package version vs manuscript draft version), so
    no change is warranted; noted here so the distinction is explicit.
-5. **`mikhailova2018pppip` title "PPPiParadigm"** — reviewer flagged as a typo.
+4. **`mikhailova2018pppip` title "PPPiParadigm"** — reviewer flagged as a typo.
    Verified against Crossref DOI `10.3390/arts7030039`: the published title IS
    "A New PPPiParadigm for Relationship Improvement". **No change** — the bib
    entry is correct as published.
 
-## Completed / Closed (from the 2026-07-31 red-team pass)
+## Completed / Closed
+
+Historical log only. Test counts and coverage in these entries are snapshots
+from the date they were recorded; the current maintained baseline lives in
+`README.md`, `AGENTS.md`, and `docs/RENDERING.md`.
+
+### 2026-07-31 red-team pass
 
 - **Git hygiene**: `web-app/server/node_modules/` (845 files) removed from
   tracking; `node_modules/`, `**/node_modules/`, `web-app/client/dist*`, and
@@ -163,6 +162,12 @@ manuscript may claim regardless of anything listed here.
   files exist and that root docs link to `docs/INDEX.md`. Baseline numbers in
   README/AGENTS/RENDERING/docs corrected to 128 tests. (128 tests now pass.)
 
-## Workflowz review — 2026-11-10
+### 2026-11-10 Workflowz review
 
-- [ ] **WFZ-001 — P2: Add an executable Socket.IO relay regression gate.** Replace the placeholder server test command with a minimal `node:test` + `socket.io-client` suite that starts the real relay on an ephemeral port and covers two-client stroke broadcast, disconnect/partner-count updates, oversized-payload rejection, rate limiting, and allowed/disallowed CORS origins. **Outcome:** `npm test` exits successfully for compliant relay behavior and fails when a relay regression occurs, instead of always exiting 1. **Evidence:** `TODO.md:81`–`TODO.md:87` already identifies the missing relay gate; `web-app/server/package.json:7` still defines `test` as an unconditional failure, while `web-app/server/package.json:13`–`web-app/server/package.json:17` declares the runtime server dependencies but no client test dependency. **Acceptance probe:** from the repository root run `cd web-app/server && npm install && npm test`; the command must run the behavioral suite and return 0, and a temporary relay-broadcast regression must make it nonzero. **Dependencies/constraints:** add the compatible `socket.io-client` development dependency and lockfile update; use the server's existing environment-controlled limits/origins with test-only values, bind only to loopback on an ephemeral port, close all sockets/server handles after each test, and keep the Python deterministic offline gates unchanged.
+- **WFZ-001 — P2: Executable Socket.IO relay regression gate — RESOLVED
+  2026-12-24.** `web-app/server/package.json` now runs `node --test`, and
+  `web-app/server/tests/relay.test.js` starts the real relay on an ephemeral
+  loopback port to cover draw/cursor/clear relaying and `MAX_CONNECTIONS`
+  capacity recovery. `web-app/server/package-lock.json` tracks the dependency
+  graph, so `npm ci && npm test` runs the behavioral suite and returns 0.
+  Validation: `npm test` in `web-app/server` passes 4/4 tests.

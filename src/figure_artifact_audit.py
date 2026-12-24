@@ -58,9 +58,18 @@ def _sidecar_path(figure_dir: Path, sidecar: str) -> Path:
     # output tree to avoid silently reading/writing outside the project.
     if path.is_absolute():
         raise ValueError(f"sidecar path must be relative, got {sidecar!r}")
+    # Reject parent-directory traversal outright; a resolved containment check
+    # below is a second layer of defence.
+    if ".." in path.parts:
+        raise ValueError(f"sidecar path must not contain '..', got {sidecar!r}")
     if path.parts[:2] == ("output", "figures"):
-        return figure_dir / Path(*path.parts[2:])
-    return figure_dir / path.name
+        relative = Path(*path.parts[2:])
+    else:
+        relative = Path(path.name)
+    candidate = (figure_dir / relative).resolve()
+    if not candidate.is_relative_to(figure_dir.resolve()):
+        raise ValueError(f"sidecar path escapes figure directory: {sidecar!r}")
+    return candidate
 
 
 def _figure_refs(manuscript_text: str) -> set[str]:
