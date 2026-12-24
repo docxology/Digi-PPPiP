@@ -24,3 +24,33 @@ jobs:
         run: uv run --locked --no-sync mypy src tests scripts
       - name: Verify tracked outputs unchanged
         run: git diff --exit-code -- output
+
+  web-gates:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+          cache-dependency-path: |
+            web-app/client/package-lock.json
+            web-app/server/package-lock.json
+      - name: Install locked client dependencies
+        run: npm ci
+        working-directory: web-app/client
+      - name: Install locked server dependencies
+        run: npm ci
+        working-directory: web-app/server
+      - name: Run relay tests
+        run: npm test
+        working-directory: web-app/server
+      - name: Lint client
+        run: npm run lint
+        working-directory: web-app/client
+      - name: Build client
+        run: npm run build
+        working-directory: web-app/client

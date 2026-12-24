@@ -112,8 +112,12 @@ io.on('connection', (socket) => {
   connectionsServed += 1;
   console.log(`[connection] ${socket.id} (total served: ${connectionsServed}, live: ${sockets.size})`);
 
-  // Enforce a hard cap on concurrent connections.
+  // Enforce a hard cap on concurrent connections. A rejected socket must not
+  // consume a slot (or a rate-limit bucket), otherwise the cap would stay
+  // permanently exhausted after a single excess connection.
   if (sockets.size > MAX_CONNECTIONS) {
+    sockets.delete(socket.id);
+    rateBuckets.delete(socket.id);
     socket.emit('server_full', { message: 'server connection limit reached' });
     socket.disconnect(true);
     return;
