@@ -20,8 +20,21 @@ _PHASE_LEVELS = {"initiation": 0.30, "elaboration": 0.55, "convergence": 0.85, "
 
 
 def _phase_lengths(steps: int) -> list[int]:
+    if steps < len(PHASES):
+        raise ValueError(
+            f"steps must be at least {len(PHASES)} to populate all {len(PHASES)} session phases"
+        )
     lengths = [int(round(f * steps)) for f in _PHASE_FRACTIONS[:-1]]
     lengths.append(steps - sum(lengths))  # last phase absorbs the remainder
+    # Rounding can starve a short phase (for example ``steps=5`` leaves
+    # ``completion`` empty). Borrow from the longest phase so every phase has at
+    # least one step and its mean is always finite.
+    for index, length in enumerate(lengths):
+        if length < 1:
+            lengths[index] = 1
+    while sum(lengths) > steps:
+        donor = max(range(len(lengths)), key=lengths.__getitem__)
+        lengths[donor] -= 1
     return lengths
 
 
@@ -34,10 +47,11 @@ def simulate_ibs_phases(steps: int = 120, seed: int = 0) -> dict[str, np.ndarray
         ``initiation`` to ``convergence``.
 
     Raises:
-        ValueError: if ``steps <= 0``.
+        ValueError: if ``steps`` cannot populate all four session phases.
     """
     if steps <= 0:
         raise ValueError("steps must be positive")
+    lengths = _phase_lengths(steps)
     # A single shared offset is added to every phase plateau, so inter-phase
     # mean differences are seed-invariant and EXACT (the offset cancels):
     # mean(convergence) - mean(initiation) == 0.85 - 0.30 == 0.55, never flaky.

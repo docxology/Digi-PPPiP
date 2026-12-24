@@ -18,7 +18,7 @@ async function readRelayPort(relay) {
   assert.fail('Relay exited before reporting its port');
 }
 
-test('relays a synthetic drawing segment to a second local client', { timeout: 10_000 }, async (context) => {
+async function startRelay(context) {
   const relayEnv = { ...process.env, PORT: '0', RELAY_HOST: 'localhost' };
   for (const setting of ['CORS_ORIGIN', 'MAX_CONNECTIONS', 'RATE_LIMIT', 'RATE_LIMIT_ENABLED']) {
     delete relayEnv[setting];
@@ -51,6 +51,11 @@ test('relays a synthetic drawing segment to a second local client', { timeout: 1
     await ready;
     return peer;
   };
+  return { connectPeer };
+}
+
+test('relays a synthetic drawing segment to a second local client', { timeout: 10_000 }, async (context) => {
+  const { connectPeer } = await startRelay(context);
   const [sender, receiver] = await Promise.all([connectPeer(), connectPeer()]);
   const segment = {
     x0: 20, y0: 30, x1: 45, y1: 60,
@@ -63,4 +68,36 @@ test('relays a synthetic drawing segment to a second local client', { timeout: 1
   const received = once(receiver, 'draw_path', { signal: context.signal });
   sender.emit('draw_path', segment);
   assert.deepEqual(await received, [segment]);
+});
+
+test('cursor_move stamps the sender socket id and forwards only cursor fields', { timeout: 10_000 }, async (context) => {
+  const { connectPeer } = await startRelay(context);
+  const [sender, receiver] = await Promise.all([connectPeer(), connectPeer()]);
+
+  const received = once(receiver, 'cursor_move', { signal: context.signal });
+  sender.emit('cursor_move', {
+    id: 'victim-socket',
+    x: 12,
+    y: 34,
+    nickname: 'Attacker',
+    extra: 'must-not-be-forwarded',
+  });
+
+  assert.deepEqual(await received, [{ x: 12, y: 34, nickname: 'Attacker', id: sender.id }]);
+});
+
+test('clear_canvas broadcasts to the partner without echoing to the sender', { timeout: 10_000 }, async (context) => {
+  const { connectPeer } = await startRelay(context);
+  const [sender, receiver] = await Promise.all([connectPeer(), connectPeer()]);
+
+  const received = once(receiver, 'clear_canvas', { signal: context.signal });
+  let echoed = false;
+  sender.on('clear_canvas', () => {
+    echoed = true;
+  });
+  sender.emit('clear_canvas', {});
+
+  assert.deepEqual(await received, [{}]);
+  await new Promise((resolve) => setTimeout(resolve, 100));
+  assert.equal(echoed, false);
 });

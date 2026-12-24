@@ -1,16 +1,17 @@
 {
-  "config_hash": "6e824f40bb7f790bfbfa453547372e16f1f1fc1cad44d3e72fa182ad695bcd84",
+  "config_hash": "fc14e9d4dd21405dc036924f82a949898ac8888ab94338b214932f021f2bf021",
   "figure_registry_hash": "6992d50e666a54562912b193a96134ee24f24cb29b1870bba151dc4af2200b37",
-  "generated_at": "2026-08-06T01:13:33.733052+00:00",
-  "manuscript_hash": "5c03cb8f67dc39153f35f38cad69bf262ba39f40b5dc4738d52b9bc37de0784e",
+  "generated_at": "2026-12-24T01:01:53.116234+00:00",
+  "manuscript_hash": "36fb0090d5d498768ea3bef653de727f64554200c73e17b47f90401c1ac6729b",
   "metrics_hash": "bce56dd746087db7b7db1616bc08c97ebe1cd2f0c8cf9d4874d7b480c542f95a",
   "outputs": {
     "data": {
-      "count": 5,
+      "count": 6,
       "files": [
         "output/data/digippppip_metrics.json",
         "output/data/manuscript_variables.json",
         "output/data/provenance_manifest.json",
+        "output/data/publication_ledger.json",
         "output/data/source_verification_ledger.json",
         "output/data/study_readiness_audit.json"
       ]

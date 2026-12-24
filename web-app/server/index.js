@@ -100,7 +100,8 @@ function guardedBroadcast(socket, event, data) {
     return;
   }
   if (event === 'cursor_move') {
-    socket.broadcast.emit(event, { id: socket.id, ...data });
+    const { x, y, nickname } = data || {};
+    socket.broadcast.emit(event, { x, y, nickname, id: socket.id });
     return;
   }
   socket.broadcast.emit(event, data);
@@ -128,6 +129,9 @@ io.on('connection', (socket) => {
 
   // Handle undo.
   socket.on('undo_stroke', (data) => guardedBroadcast(socket, 'undo_stroke', data));
+
+  // Handle canvas clear.
+  socket.on('clear_canvas', () => guardedBroadcast(socket, 'clear_canvas', {}));
 
   // Handle cursor positions.
   socket.on('cursor_move', (data) => guardedBroadcast(socket, 'cursor_move', data));

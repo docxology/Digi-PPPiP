@@ -1,3 +1,6 @@
+import json
+import math
+
 from figure_catalog import figure_count
 from metrics import compute_all_metrics
 
@@ -55,6 +58,19 @@ def test_metrics_reject_invalid_config_values():
         compute_all_metrics({"network_nodes": 1})
     with pytest.raises(ValueError):
         compute_all_metrics({"likelihood_precision": 0.0})
+
+
+def test_metrics_reject_session_steps_that_cannot_cover_all_phases():
+    for steps in (1, 2, 3):
+        with pytest.raises(ValueError, match="session phases"):
+            compute_all_metrics({"session_steps": steps})
+
+
+def test_small_accepted_session_steps_yield_finite_json():
+    for steps in (4, 5, 6):
+        metrics = compute_all_metrics({"session_steps": steps})
+        assert all(math.isfinite(value) for value in metrics.values() if isinstance(value, float))
+        json.dumps(metrics, allow_nan=False)
 
 
 def test_metrics_specs_point_to_real_primitive_sources():
