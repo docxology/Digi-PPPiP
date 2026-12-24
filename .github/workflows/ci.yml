@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python-gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v5
+      - name: Install locked dependencies
+        run: uv sync --locked --python 3.11
+      - name: Run pytest with coverage
+        run: uv run --locked --no-sync pytest tests --cov=src --cov-branch --cov-fail-under=90 --cov-report=term-missing --rootdir .
+      - name: Lint with ruff
+        run: uv run --locked --no-sync ruff check src tests scripts
+      - name: Type check with mypy
+        run: uv run --locked --no-sync mypy src tests scripts
+      - name: Verify tracked outputs unchanged
+        run: git diff --exit-code -- output

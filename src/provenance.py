@@ -36,10 +36,10 @@ def hash_file(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
-def _hash_many(paths: tuple[Path, ...]) -> str:
+def _hash_many(root: Path, paths: tuple[Path, ...]) -> str:
     digest = hashlib.sha256()
     for path in paths:
-        digest.update(str(path).encode("utf-8"))
+        digest.update(path.relative_to(root).as_posix().encode("utf-8"))
         if path.exists() and path.is_file():
             digest.update(path.read_bytes())
     return digest.hexdigest() if paths else ""
@@ -71,7 +71,7 @@ def build_provenance_manifest(project_root: Path, *, generated_at: str | None = 
         config_hash=hash_file(root / "docs" / "manuscript" / "config.yaml"),
         metrics_hash=hash_file(root / "output" / "data" / "digippppip_metrics.json"),
         figure_registry_hash=hash_file(root / "output" / "figures" / "figure_registry.json"),
-        manuscript_hash=_hash_many(tuple(path for path in manuscript_files if path.exists())),
+        manuscript_hash=_hash_many(root, tuple(path for path in manuscript_files if path.exists())),
         outputs={
             "figures": _output(root, "figures", "*.png"),
             "figure_long_descriptions": _output(root, "figures/long_descriptions", "*.md"),

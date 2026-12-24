@@ -72,6 +72,14 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
         socket.emit('undo_stroke', { strokeId: lastStrokeId });
       }
     },
+    clear: () => {
+      segmentsRef.current = [];
+      redrawCanvas();
+
+      if (socket) {
+        socket.emit('clear_canvas', {});
+      }
+    },
     exportPNG: () => {
       if (!canvasRef.current) return;
       
@@ -163,6 +171,11 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
         segmentsRef.current = segmentsRef.current.filter(s => s.strokeId !== data.strokeId);
         redrawCanvas();
       });
+
+      socket.on('clear_canvas', () => {
+        segmentsRef.current = [];
+        redrawCanvas();
+      });
     }
 
     return () => {
@@ -170,6 +183,7 @@ const Canvas = forwardRef(({ socket, userId, nickname, color, brushStyle, canvas
       if (socket) {
         socket.off('draw_path');
         socket.off('undo_stroke');
+        socket.off('clear_canvas');
       }
     };
   }, [socket, redrawCanvas]);

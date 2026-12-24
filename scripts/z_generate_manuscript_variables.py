@@ -15,7 +15,8 @@ def main() -> int:
     """Generate project-local manuscript output artifacts."""
     from manuscript_outputs import generate_manuscript_outputs
 
-    outputs = generate_manuscript_outputs(ROOT)
+    project_root = Path(sys.argv[1]).resolve() if len(sys.argv) > 1 else ROOT
+    outputs = generate_manuscript_outputs(project_root)
     print(outputs.variables_path)
     return 0
 

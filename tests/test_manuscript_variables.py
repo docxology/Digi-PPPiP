@@ -1,3 +1,4 @@
+import shutil
 from pathlib import Path
 import json
 
@@ -74,11 +75,16 @@ def test_write_resolved_manuscript_tree_copies_render_inputs(tmp_path):
     assert not (out_dir / "stale.bib").exists()
 
 
-def test_generate_manuscript_outputs_writes_governance_artifacts():
-    result = generate_manuscript_outputs(PROJECT_ROOT)
+def test_generate_manuscript_outputs_writes_governance_artifacts(tmp_path):
+    shutil.copytree(PROJECT_ROOT / "docs" / "manuscript", tmp_path / "docs" / "manuscript")
+    metrics_dest = tmp_path / "output" / "data" / "digippppip_metrics.json"
+    metrics_dest.parent.mkdir(parents=True)
+    shutil.copy2(PROJECT_ROOT / "output" / "data" / "digippppip_metrics.json", metrics_dest)
 
-    assert result.variables_path == PROJECT_ROOT / "output" / "data" / "manuscript_variables.json"
-    assert result.resolved_manuscript_dir == PROJECT_ROOT / "output" / "manuscript"
+    result = generate_manuscript_outputs(tmp_path)
+
+    assert result.variables_path == tmp_path / "output" / "data" / "manuscript_variables.json"
+    assert result.resolved_manuscript_dir == tmp_path / "output" / "manuscript"
     assert result.source_ledger_path.exists()
     assert result.study_audit_path.exists()
     assert result.provenance_manifest_path.exists()

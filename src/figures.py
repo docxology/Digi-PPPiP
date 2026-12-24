@@ -2608,7 +2608,9 @@ def main(project_root: Path | None = None) -> list[Path]:
         json.dumps(audit_to_dict(artifact_audit), indent=2, sort_keys=True) + "\n"
     )
     metrics = compute_all_metrics(_load_experiment(root))
-    (data_dir / "digippppip_metrics.json").write_text(json.dumps(metrics, indent=2, sort_keys=True) + "\n")
+    (data_dir / "digippppip_metrics.json").write_text(
+        json.dumps(metrics, indent=2, sort_keys=True, allow_nan=False) + "\n"
+    )
     write_provenance_manifest(root)
     return paths
 

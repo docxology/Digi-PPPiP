@@ -1,8 +1,11 @@
 from pathlib import Path
 import json
 import re
+import shutil
 import subprocess
 import sys
+
+import pytest
 
 from claim_ledger import claim_source_keys
 from evidence import citation_keys
@@ -21,6 +24,16 @@ from study_readiness import audit_study_readiness, study_readiness_cases, study_
 
 
 PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+@pytest.fixture(scope="module")
+def rendered_project(tmp_path_factory):
+    root = tmp_path_factory.mktemp("rendered-project")
+    shutil.copytree(PROJECT_ROOT / "docs" / "manuscript", root / "docs" / "manuscript")
+    shutil.copytree(PROJECT_ROOT / "web-app" / "screenshots", root / "web-app" / "screenshots")
+    paths = render_figures(root)
+    return root, paths
+
 
 EXPECTED_SECTION_TITLES = {
     "00_abstract.md": ("Abstract", "abstract"),
@@ -248,11 +261,11 @@ def test_run_docs_describe_sidecar_render_without_local_paths():
     assert "`04_active_inference.md` references `[@fig:active_inference_loop]`" not in guard_text
 
 
-def test_rendered_figures_registry_and_references_are_consistent():
-    paths = render_figures(PROJECT_ROOT)
+def test_rendered_figures_registry_and_references_are_consistent(rendered_project):
+    root, paths = rendered_project
     assert len(paths) == NUM_FIGURES
     assert all(path.read_bytes().startswith(b"\x89PNG") for path in paths)
-    registry = json.loads((PROJECT_ROOT / "output" / "figures" / "figure_registry.json").read_text())
+    registry = json.loads((root / "output" / "figures" / "figure_registry.json").read_text())
     registry_stems = {Path(entry["png"]).stem for entry in registry}
     registry_labels = {entry["label"].removeprefix("fig:") for entry in registry}
     png_stems = {path.stem for path in paths}
@@ -261,25 +274,25 @@ def test_rendered_figures_registry_and_references_are_consistent():
     assert registry_stems == png_stems == registry_labels == figure_refs
     assert tuple(entry["generator"] for entry in registry) == FIGURE_GENERATOR_NAMES
     for entry in registry:
-        sidecar = PROJECT_ROOT / entry["long_description_path"]
+        sidecar = root / entry["long_description_path"]
         assert sidecar.is_file()
         _, _, sidecar_body = sidecar.read_text().partition("\n\n")
         assert entry["long_description"] == sidecar_body.replace("`", "").strip()
         assert "Reading order:" in entry["long_description"]
         assert "Caveat:" in entry["long_description"]
         assert "Evidence boundary:" in entry["long_description"]
-    artifact_audit = json.loads((PROJECT_ROOT / "output" / "figures" / "figure_artifact_audit.json").read_text())
+    artifact_audit = json.loads((root / "output" / "figures" / "figure_artifact_audit.json").read_text())
     assert artifact_audit["score"] == 1.0
-    provenance = json.loads((PROJECT_ROOT / "output" / "data" / "provenance_manifest.json").read_text())
+    provenance = json.loads((root / "output" / "data" / "provenance_manifest.json").read_text())
     assert provenance["config_hash"]
     assert provenance["metrics_hash"]
     assert provenance["figure_registry_hash"]
     assert provenance["outputs"]["figures"]["count"] == NUM_FIGURES
 
 
-def test_syntax_figure_registry_matches_generated_registry():
-    render_figures(PROJECT_ROOT)
-    registry = json.loads((PROJECT_ROOT / "output" / "figures" / "figure_registry.json").read_text())
+def test_syntax_figure_registry_matches_generated_registry(rendered_project):
+    root, _ = rendered_project
+    registry = json.loads((root / "output" / "figures" / "figure_registry.json").read_text())
     generated_labels = {entry["label"].removeprefix("fig:") for entry in registry}
     syntax_text = (PROJECT_ROOT / "docs" / "manuscript" / "SYNTAX.md").read_text()
     syntax_labels = set(re.findall(r"\{#fig:([A-Za-z0-9_]+)\}", syntax_text))
@@ -287,10 +300,10 @@ def test_syntax_figure_registry_matches_generated_registry():
     assert syntax_labels == generated_labels == figure_refs
 
 
-def test_tokens_citations_sections_and_equations_resolve():
-    render_figures(PROJECT_ROOT)
-    variables = generate_variables(PROJECT_ROOT, require_metrics=True)
-    save_variables(variables, PROJECT_ROOT / "output" / "data" / "manuscript_variables.json")
+def test_tokens_citations_sections_and_equations_resolve(rendered_project):
+    root, _ = rendered_project
+    variables = generate_variables(root, require_metrics=True)
+    save_variables(variables, root / "output" / "data" / "manuscript_variables.json")
     text = _manuscript_text()
     tokens = set(re.findall(r"\{\{([A-Z0-9_]+)\}\}", text))
     assert tokens <= set(variables)
@@ -301,7 +314,7 @@ def test_tokens_citations_sections_and_equations_resolve():
     assert figure_method_source_keys() <= _bib_keys()
     assert study_readiness_source_keys() <= _bib_keys()
     source_records = build_source_verification_records((PROJECT_ROOT / "docs" / "manuscript" / "references.bib").read_text())
-    required_source_keys = source_verification_required_keys(PROJECT_ROOT / "docs" / "manuscript")
+    required_source_keys = source_verification_required_keys(root / "docs" / "manuscript")
     assert required_source_keys <= source_verification_record_keys(source_records)
     assert source_verification_audit(required_source_keys, source_records).score == 1.0
     assert audit_study_readiness(study_readiness_cases()).score == 1.0
@@ -319,16 +332,16 @@ def test_tokens_citations_sections_and_equations_resolve():
     assert table_refs <= table_defs
 
     script = PROJECT_ROOT / "scripts" / "z_generate_manuscript_variables.py"
-    completed = subprocess.run([sys.executable, str(script)], cwd=PROJECT_ROOT, check=False)
+    completed = subprocess.run([sys.executable, str(script), str(root)], cwd=PROJECT_ROOT, check=False)
     assert completed.returncode == 0
     resolved_text = "\n".join(
-        path.read_text() for path in sorted((PROJECT_ROOT / "output" / "manuscript").glob("[0-9][0-9]_*.md"))
+        path.read_text() for path in sorted((root / "output" / "manuscript").glob("[0-9][0-9]_*.md"))
     )
     assert not re.search(r"\{\{[A-Z0-9_]+\}\}", resolved_text)
-    assert '"N/A"' not in (PROJECT_ROOT / "output" / "data" / "manuscript_variables.json").read_text()
-    source_ledger = PROJECT_ROOT / "output" / "data" / "source_verification_ledger.json"
-    study_audit = PROJECT_ROOT / "output" / "data" / "study_readiness_audit.json"
-    provenance = PROJECT_ROOT / "output" / "data" / "provenance_manifest.json"
+    assert '"N/A"' not in (root / "output" / "data" / "manuscript_variables.json").read_text()
+    source_ledger = root / "output" / "data" / "source_verification_ledger.json"
+    study_audit = root / "output" / "data" / "study_readiness_audit.json"
+    provenance = root / "output" / "data" / "provenance_manifest.json"
     assert source_ledger.exists()
     assert study_audit.exists()
     assert provenance.exists()
@@ -391,7 +404,8 @@ def test_project_sources_and_docs_avoid_hardcoded_numbered_references():
     assert offenders == []
 
 
-def test_scripts_are_thin_and_executable():
+def test_scripts_are_thin_and_executable(rendered_project):
+    root, _ = rendered_project
     scripts = sorted((PROJECT_ROOT / "scripts").glob("*.py"))
     assert scripts
     for script in scripts:
@@ -400,7 +414,7 @@ def test_scripts_are_thin_and_executable():
         assert "np." not in text
         assert "infrastructure." not in text
     for script in scripts:
-        completed = subprocess.run([sys.executable, str(script)], cwd=PROJECT_ROOT, check=False)
+        completed = subprocess.run([sys.executable, str(script), str(root)], cwd=PROJECT_ROOT, check=False)
         assert completed.returncode == 0
 
 

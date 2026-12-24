@@ -55,3 +55,15 @@ def test_hyperscanning_edge_cases_raise_or_short_circuit():
     # Empty curvature vector -> 0.0 bits; short series -> no transitions.
     assert curvature_entropy(np.asarray([])) == 0.0
     assert detect_phase_transitions(np.ones(1), 0.1).size == 0
+
+
+def test_small_step_counts_cover_every_phase_or_raise():
+    for steps in (1, 2, 3):
+        with pytest.raises(ValueError, match="session phases"):
+            simulate_ibs_phases(steps=steps)
+    for steps in (4, 5, 6, 7):
+        session = simulate_ibs_phases(steps=steps, seed=1)
+        assert set(session["phase"].tolist()) == {
+            "initiation", "elaboration", "convergence", "completion"
+        }
+        assert np.all(np.isfinite(session["ibs"]))

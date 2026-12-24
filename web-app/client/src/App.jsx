@@ -121,7 +121,7 @@ function App() {
   };
 
   const handleClear = () => {
-    window.location.reload();
+    if (canvasRef.current) canvasRef.current.clear();
   };
   
   const handleUndo = () => {
