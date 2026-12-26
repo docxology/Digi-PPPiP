@@ -9,3 +9,4 @@ authors:
 repository-code: "https://github.com/docxology/Digi-PPPiP"
 abstract: "Active inference study of two-person collaborative drawing on shared digital surfaces — a React/Vite plus Socket.IO live drawing app over a typed Python core computing variational free energy, inter-brain synchrony and narrative entropy, with generated figures, a test suite and a Zenodo-archived manuscript."
 license: MIT
+version: "0.1.0"
