@@ -6,7 +6,7 @@
 paper:
   title: "DigiPPPiP: Digital Partner Pen Play in Parallel"
   subtitle: "A Cyberphysical, Temporal, Active-Inference, and Place-Based Successor to PPPiP (2018)"
-  version: "1.0"
+  version: "1.0.0"
   date: ""
   cover:
     image: cover.png
