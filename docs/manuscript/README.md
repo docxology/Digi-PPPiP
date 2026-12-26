@@ -22,3 +22,7 @@ configuration, bibliography, and preamble consumed by the
   injected from generated manuscript variables at render time — they are
   intentional, not unresolved gaps.
 - Citations use bracketed Pandoc syntax resolved against `references.bib`.
+
+## Standard record
+
+`standard_record/` contains the placeholder-free reading-order summary required by the docxology public-repository standard and listed in `config.yaml` `files`. The legacy token-injected numbered section files (`00_abstract.md` … `18_formalisms_appendix.md`) remain the source for the pinned template render pipeline; their `{{TOKEN}}` placeholders are intentional and hydrated from generated manuscript variables.
