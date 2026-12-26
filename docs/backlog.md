@@ -78,10 +78,12 @@ manuscript may claim regardless of anything listed here.
      intended; low practical risk given the current value ranges.
    - Suggested fix: keep `%g` but document the intentional lossiness in the
      docstring (marked as accepted behaviour).
-3. **`pyproject.toml` version `0.1.0` vs `manuscript/config.yaml` `paper.version:
-   "1.0"`** — reviewer flagged the mismatch. These are intentionally separate
-   versioning domains (Python package version vs manuscript draft version), so
-   no change is warranted; noted here so the distinction is explicit.
+3. **`pyproject.toml` version vs `manuscript/config.yaml` `paper.version`** —
+   **RESOLVED 2026-12-25.** Version metadata is now aligned at `1.0.0` across
+   `pyproject.toml`, `docs/manuscript/config.yaml`, `CITATION.cff`, and
+   `CHANGELOG.md` for the published v1.0 Zenodo edition, with author attribution
+   restored across `pyproject.toml` and `CITATION.cff` and guarded by
+   `tests/test_metadata_consistency.py`.
 4. **`mikhailova2018pppip` title "PPPiParadigm"** — reviewer flagged as a typo.
    Verified against Crossref DOI `10.3390/arts7030039`: the published title IS
    "A New PPPiParadigm for Relationship Improvement". **No change** — the bib

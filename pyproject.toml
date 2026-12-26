@@ -12,10 +12,13 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "digi_ppppip"
-version = "0.1.0"
+version = "1.0.0"
 description = "DigiPPPiP: a composable, fully-tested computational companion to the Digital Partner Pen Play in Parallel framework"
 authors = [
-    {name = "DigiPPPiP Research Author", email = "digippppip@research-template.org"}
+    {name = "Siddhant Shrivastava", email = "siddhant_shrivastava@mymail.sutd.edu.sg"},
+    {name = "Evelyn C. Goh", email = "e0983111@u.nus.edu"},
+    {name = "Alexandra Mikhailova", email = "alexandra@activeinference.institute"},
+    {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"},
 ]
 requires-python = ">=3.11"
 dependencies = [

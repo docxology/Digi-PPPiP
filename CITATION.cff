@@ -2,10 +2,35 @@ cff-version: 1.2.0
 message: "If you use this work, please cite it as below."
 type: software
 title: "Digi-PPPiP"
+version: 1.0.0
+date-released: "2026-08-06"
+doi: 10.5281/zenodo.21815705
 authors:
+  - family-names: Shrivastava
+    given-names: Siddhant
+    email: siddhant_shrivastava@mymail.sutd.edu.sg
+    affiliation: "Singapore University of Technology and Design"
+    orcid: "https://orcid.org/0000-0002-9688-4730"
+  - family-names: Goh
+    given-names: Evelyn C.
+    email: e0983111@u.nus.edu
+    affiliation: "National University of Singapore"
+    orcid: "https://orcid.org/0000-0001-7182-3950"
+  - family-names: Mikhailova
+    given-names: Alexandra
+    email: alexandra@activeinference.institute
+    affiliation: "Active Inference Institute"
   - family-names: Friedman
     given-names: Daniel Ari
+    email: daniel@activeinference.institute
+    affiliation: "Active Inference Institute"
     orcid: "https://orcid.org/0000-0001-6232-9096"
 repository-code: "https://github.com/docxology/Digi-PPPiP"
 abstract: "Active inference study of two-person collaborative drawing on shared digital surfaces — a React/Vite plus Socket.IO live drawing app over a typed Python core computing variational free energy, inter-brain synchrony and narrative entropy, with generated figures, a test suite and a Zenodo-archived manuscript."
+keywords:
+  - partner pen play in parallel
+  - active inference
+  - inter-brain synchrony
+  - narrative information theory
+  - reproducible research
 license: MIT
