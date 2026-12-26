@@ -1,4 +1,4 @@
-# Documentation index — compliance-Digi-PPPiP
+# Documentation index — Digi-PPPiP
 
 | Document | Purpose |
 | --- | --- |
