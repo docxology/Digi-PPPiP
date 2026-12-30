@@ -1,21 +1,32 @@
 # Changelog
 
 All notable changes to Digi-PPPiP are documented in this file. The format
-follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and adheres to
-Semantic Versioning.
+follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and uses
+calendar versions (`YYYY.MM.DD`) for development after the 1.0.0 deposit.
 
 ## [Unreleased]
 
+## [2026.12.30] (planned)
+
+This development entry records repository changes. The [published paper](https://doi.org/10.5281/zenodo.21815705)
+keeps its August 2026 version and DOI.
+
+### Fixed
+
+- Restore the API index check and document how to regenerate the module list.
+- Correct the scholarship link and rebase local figure and bibliography links
+  during manuscript hydration. The deposited edition remains unchanged.
+
 ### Added
 
-- Metadata consistency test binding `pyproject.toml`, `CITATION.cff`,
-  `docs/manuscript/config.yaml`, and `CHANGELOG.md` versions and authors.
+- Tests for the development version, publication metadata and author order.
 
 ### Changed
 
-- Aligned package, manuscript, and citation version metadata at `1.0.0` for the
-  published v1.0 Zenodo edition (DOI 10.5281/zenodo.21815705).
-- Restored the four manuscript authors in `pyproject.toml` and `CITATION.cff`.
+- Use a calendar version for software and the draft, keep the paper as the
+  preferred citation, and preserve all four authors in the metadata.
+- Record the repository's MIT license in CodeMeta.
+- Install PyYAML type stubs for the manuscript checker.
 
 ## [1.0.0] - 2026-08-06
 
@@ -28,5 +39,3 @@ Semantic Versioning.
 - React/Vite + Socket.IO local drawing demo under `web-app/` with relay tests.
 - Manuscript rendering through the docxology/template pipeline with generated
   figure registry and provenance checks.
-
-[Unreleased]: https://github.com/docxology/Digi-PPPiP/compare/v1.0.0...HEAD

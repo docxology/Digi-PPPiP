@@ -12,9 +12,11 @@ adding a new citation or claim.
    leads only; verify DOIs through a resolver (doi.org), publisher page,
    Crossref, DataCite, PubMed, or arXiv before touching `references.bib`.
 2. **Never fabricate locators.** Preprints, theory sources, and conceptual
-   simulations are marked as limited evidence. `publication.doi` in
-   `docs/manuscript/config.yaml` records the deposited DOIs. A new DOI needs its own archive or journal record. The manuscript is rendered as a `docxology/template` sidecar, so the
-   governance ledgers generated here are consumed at render time.
+   simulations are marked as limited evidence. The [manuscript configuration](manuscript/config.yaml)
+   records the published edition in `publication.last_published_doi` and the
+   series in `publication.last_published_concept_doi`. A new DOI needs its own
+   archive or journal record. The Template renderer reads the generated
+   governance ledgers when building the manuscript.
 
 ## Source verification ledger (`src/source_verification.py`)
 

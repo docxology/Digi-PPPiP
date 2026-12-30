@@ -27,4 +27,4 @@ Changing the background also updates previously drawn strokes’ backdrop.
 
 After both dependency installs, run `npm test` in `web-app/server/` to check that two local Socket.IO clients can relay a synthetic stroke.
 
-From the client directory, `npm run lint` checks the client source and `npm run build` writes the production bundle to `dist/`. The dashboard illustrates simulated free energy, synchrony, and entropy. The tracked screenshots illustrate the interface and serve as inputs to manuscript figure generation.
+From the client directory, `npm run lint` checks the client source and `npm run build` creates a local production bundle. Git ignores the generated build directory. The dashboard illustrates simulated free energy, synchrony, and entropy. The tracked screenshots illustrate the interface and serve as inputs to manuscript figure generation.

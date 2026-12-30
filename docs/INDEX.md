@@ -6,6 +6,7 @@
 - [Figure production and registry](FIGURES.md)
 - [Figure and manuscript interfaces](api/README.md)
 - [Standalone tests and coverage](TESTING.md)
+- [Software versions and the published paper](guides/versioning-and-releases.md)
 - [Scholarship and claim boundaries](SCHOLARSHIP.md)
 - [Local drawing demo](web-app.md)
 - [Backlog](backlog.md) and [implementation and review history](history/README.md)

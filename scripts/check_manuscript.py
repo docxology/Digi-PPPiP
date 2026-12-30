@@ -146,7 +146,7 @@ def load_config(path: Path) -> dict[str, object]:
             raise ValueError("config must be a mapping")
         return data
     try:
-        import yaml  # type: ignore[import-not-found]
+        import yaml
     except Exception:
         return parse_minimal_yaml(text)
     data = yaml.safe_load(text)

@@ -6,6 +6,15 @@ order and deposited-edition boundary. This page locates the supported
 checkout scripts, the files consumed by the reader and the corresponding
 repository-internal Python functions.
 
+## Module index
+
+The [module index](index.md) lists the package entry and public Python
+modules directly under `src/`. The generator reads filenames without
+importing the modules. After adding, moving or removing a module, run
+`python scripts/build_api_docs.py --write` from the checkout root.
+Use `python scripts/build_api_docs.py --check` to check freshness
+without writing files. Both commands use the Python standard library.
+
 ## Checkout entry points
 
 | Script | Inputs and outputs |

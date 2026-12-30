@@ -1,6 +1,6 @@
 # Render the Digi-PPPiP manuscript
 
-The canonical source is under [docs/manuscript](manuscript/README.md). The deposited PDF and tracked `output/` are retained records. Use a fresh sparse checkout that omits `output/` before regenerating the synthetic figures, metrics, and hydrated sections. The four tracked interface screenshots are used as figure inputs.
+The regenerated title page identifies the development draft. The canonical source is under [docs/manuscript](manuscript/README.md). The deposited PDF and tracked `output/` are retained records. Use a fresh sparse checkout that omits `output/` before regenerating the synthetic figures, metrics, and hydrated sections. The four tracked interface screenshots are used as figure inputs.
 
 ```sh
 git clone --depth 1 --filter=blob:none --sparse https://github.com/docxology/Digi-PPPiP.git
@@ -12,6 +12,12 @@ uv run --locked --no-sync python scripts/z_generate_manuscript_variables.py
 ```
 
 The figure script uses deterministic conceptual cases and the supplied demo images. The hydrator reads the generated metrics and writes resolved sources in `output/manuscript/`. Missing metrics fail the hydration. The scripts use local files and do not recruit study participants or obtain measurement data.
+
+The [authored sections](manuscript/) and [bibliography](manuscript/references.bib)
+provide local links for reading the paper alongside the retained edition.
+Freshly hydrated sections use `../figures/` and `../manuscript/references.bib`.
+The same paths resolve from the combined Markdown in `output/web/`. Copy
+`figures/`, `manuscript/` and `web/` together to keep local links intact.
 
 The fresh `output/figures/figure_registry.json` includes a `filename` relative
 to `output/figures/` and alternative text for each figure. For example,

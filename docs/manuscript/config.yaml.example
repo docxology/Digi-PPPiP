@@ -3,10 +3,12 @@
 # Consumed by infrastructure rendering/publishing and by
 # src/manuscript_variables.py (experiment parameters + paper metadata).
 
+manuscript_dir: "docs/manuscript"
+
 paper:
   title: "DigiPPPiP: Digital Partner Pen Play in Parallel"
-  subtitle: "A Cyberphysical, Temporal, Active-Inference, and Place-Based Successor to PPPiP (2018)"
-  version: "1.0.0"
+  subtitle: "A Cyberphysical, Temporal, Active-Inference, and Place-Based Successor to PPPiP (2018) — Development draft 2026.12.30"
+  version: "2026.12.30"
   date: ""
   cover:
     image: cover.png
@@ -32,14 +34,16 @@ authors:
     orcid: "0000-0001-6232-9096"
 
 publication:
-  # Real DOI, published on Zenodo (record 21815705, v1.0.0); version_doi below is the version-specific DOI.
-  doi: ""  # TODO-OWNER
-  journal: ""
-  volume: ""
-  pages: ""
+  release_status: "unreleased"
+  intended_version: "2026.12.30"
+  github_repository: "docxology/Digi-PPPiP"
   year: "2026"
-  version_doi: ""  # TODO-OWNER
-  version_record: "https://zenodo.org/records/21815705"
+  # Only the prior edition carries a release date and Zenodo identifiers.
+  last_published_version: "1.0.0"
+  last_published_date: "2026-08-06"
+  last_published_doi: "10.5281/zenodo.21815705"
+  last_published_concept_doi: "10.5281/zenodo.21815704"
+  last_published_record: "https://zenodo.org/records/21815705"
 
 keywords:
   - "partner pen play in parallel"
@@ -53,7 +57,7 @@ keywords:
   - "reproducible research"
 
 rendering:
-  # Keep title, authors, DOI, and cover art on a single title page.
+  # Keep title, authors and cover art on a single title page.
   cover_height_fraction: 0.32
 
 metadata:
