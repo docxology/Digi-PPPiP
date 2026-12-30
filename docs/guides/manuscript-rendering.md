@@ -1,13 +1,10 @@
 # Manuscript rendering
 
-Manuscript sources live in `docs/manuscript/`:
+Use the [pinned Template procedure](../RENDERING.md) in a fresh sparse checkout.
+It creates the figures and metrics locally and resolves tokens in the numbered
+sections before rendering PDF and HTML. The [six-section overview](../manuscript/standard_record/)
+listed in [config.yaml](../manuscript/config.yaml) summarizes the repository.
+The published paper and retained output directory stay unchanged.
 
-- `config.yaml` — paper metadata (`paper.title`, `paper.version`, `authors`, `files`)
-- `references.bib` — bibliography
-- sections listed in `files`
-- `figures/` — figure assets or registry
-
-Validate that every listed section exists, is non-empty, and has no unresolved
-placeholders (`{{token}}` or `<<TOKEN>>`). Render the manuscript offline to
-Markdown/HTML (and PDF when Pandoc and XeLaTeX are available), describing the
-rendered outputs with SHA-256 digests in a deterministic manifest.
+Run `python scripts/check_manuscript.py` to check the overview and bibliography.
+Run Template stages 03 and 04 to render and validate the full draft.

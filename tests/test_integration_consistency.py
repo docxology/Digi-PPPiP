@@ -338,6 +338,11 @@ def test_tokens_citations_sections_and_equations_resolve(rendered_project):
         path.read_text() for path in sorted((root / "output" / "manuscript").glob("[0-9][0-9]_*.md"))
     )
     assert not re.search(r"\{\{[A-Z0-9_]+\}\}", resolved_text)
+    links = re.findall(r"^!\[.*?\]\(([^)]+)\)", resolved_text, re.MULTILINE)
+    assert links
+    assert all(target.startswith("../figures/") for target in links)
+    assert all((root / "output/manuscript" / target).is_file() for target in links)
+    assert "](../manuscript/references.bib)" in resolved_text
     assert '"N/A"' not in (root / "output" / "data" / "manuscript_variables.json").read_text()
     source_ledger = root / "output" / "data" / "source_verification_ledger.json"
     study_audit = root / "output" / "data" / "study_readiness_audit.json"
@@ -373,10 +378,13 @@ def test_used_bibliography_entries_have_verified_locators_and_named_authors():
 def test_project_metadata_does_not_publish_placeholder_doi():
     config_text = (PROJECT_ROOT / "docs" / "manuscript" / "config.yaml").read_text()
     assert "zenodo.00000000" not in config_text
-    doi_match = re.search(r'^\s*doi:\s*"([^"]*)"', config_text, re.MULTILINE)
-    assert doi_match is not None
-    doi = doi_match.group(1).strip()
-    assert doi == "" or not re.search(r"(00000000|example|placeholder)", doi, re.IGNORECASE)
+    assert not re.search(r"^\s*(?:doi|version_doi):", config_text, re.MULTILINE)
+    for key in ("last_published_doi", "last_published_concept_doi"):
+        match = re.search(rf'^\s*{key}:\s*"([^"]+)"', config_text, re.MULTILINE)
+        assert match is not None
+        doi = match.group(1)
+        assert re.fullmatch(r"10\.5281/zenodo\.[1-9][0-9]+", doi)
+        assert not re.search(r"(00000000|example|placeholder)", doi, re.IGNORECASE)
 
 
 def test_no_raw_latex_refs_or_hardcoded_reference_phrasing():
@@ -414,7 +422,11 @@ def test_scripts_are_thin_and_executable(rendered_project):
         assert "np." not in text
         assert "infrastructure." not in text
     for script in scripts:
-        completed = subprocess.run([sys.executable, str(script), str(root)], cwd=PROJECT_ROOT, check=False)
+        arguments = {
+            "build_api_docs.py": ["--check"],
+            "check_manuscript.py": ["--root", str(root)],
+        }.get(script.name, [str(root)])
+        completed = subprocess.run([sys.executable, str(script), *arguments], cwd=PROJECT_ROOT, check=False)
         assert completed.returncode == 0
 
 

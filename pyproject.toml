@@ -12,7 +12,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "digi_ppppip"
-version = "1.0.0"
+version = "2026.12.30"
 description = "DigiPPPiP: a composable, fully-tested computational companion to the Digital Partner Pen Play in Parallel framework"
 authors = [
     {name = "Siddhant Shrivastava", email = "siddhant_shrivastava@mymail.sutd.edu.sg"},
@@ -21,12 +21,16 @@ authors = [
     {name = "Daniel Ari Friedman", email = "daniel@activeinference.institute"},
 ]
 requires-python = ">=3.11"
+license = {file = "LICENSE"}
 dependencies = [
     "numpy>=1.24.0",
     "scipy>=1.10.0",
     "matplotlib>=3.7.0",
     "pyyaml>=6.0",
 ]
+
+[project.urls]
+Repository = "https://github.com/docxology/Digi-PPPiP"
 
 [dependency-groups]
 # Dev toolchain (PEP 735). uv installs the `dev` group BY DEFAULT on
@@ -39,6 +43,7 @@ dev = [
     "pytest-cov>=4.1.0",
     "ruff>=0.6.0",
     "mypy>=1.8.0",
+    "types-PyYAML>=6.0",
 ]
 
 [tool.pytest.ini_options]

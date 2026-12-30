@@ -8,9 +8,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import os
 from pathlib import Path
 import re
 import shutil
+from urllib.parse import quote
 
 from manuscript_variables import generate_variables, save_variables
 from provenance import write_provenance_manifest
@@ -53,6 +55,23 @@ def substitute_manuscript_tokens(text: str, variables: dict[str, str]) -> str:
     return TOKEN_PATTERN.sub(replace, text)
 
 
+def _rebase_manuscript_links(text: str, root: Path, out_dir: Path) -> str:
+    """Keep local assets reachable from the resolved sections and sibling web copy."""
+    def relative(match: re.Match[str]) -> str:
+        if match[0] == "references.bib":
+            # Hydration copies each bibliography into the output directory.
+            # Keep the same URL usable from a sibling web/ directory.
+            return quote(f"../{out_dir.resolve().name}/references.bib")
+        target = root / "output/figures" / match[1]
+        return quote(Path(os.path.relpath(target, out_dir)).as_posix())
+
+    return re.sub(
+        r"(?<=\]\()(?:references\.bib|(?:\.\./){1,2}output/figures/([^()?#\s]+))(?=[?#)])",
+        relative,
+        text,
+    )
+
+
 def write_resolved_manuscript_tree(
     project_root: Path,
     variables: dict[str, str],
@@ -75,7 +94,7 @@ def write_resolved_manuscript_tree(
         if path.name in EXCLUDED_MARKDOWN:
             continue
         resolved = substitute_manuscript_tokens(path.read_text(), variables)
-        (out_dir / path.name).write_text(resolved)
+        (out_dir / path.name).write_text(_rebase_manuscript_links(resolved, root, out_dir))
 
     config = manuscript_dir / "config.yaml"
     if config.exists():

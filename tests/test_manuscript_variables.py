@@ -1,6 +1,7 @@
 import shutil
 from pathlib import Path
 import json
+import re
 
 import pytest
 
@@ -124,3 +125,50 @@ def test_stringify_normalizes_none_list_and_float():
     assert _stringify(["a", "b"]) == "a, b"
     assert _stringify(1.5) == "1.5"
     assert _stringify(3) == "3"
+
+
+def test_hydrated_assets_resolve_from_both_manuscript_and_web(tmp_path):
+    source = tmp_path / "docs/manuscript"
+    source.mkdir(parents=True)
+    figures = tmp_path / "output/figures"
+    figures.mkdir(parents=True)
+    (figures / "chart.png").touch()
+    (source / "references.bib").write_text("% bibliography")
+    other = "![external](https://example.org/chart.png) [here](#sec:here)"
+    original = (
+        "![{{CAPTION}}](../../output/figures/chart.png){#fig:chart}\n"
+        "[bibliography](references.bib)\n" + other
+    )
+    section = source / "01_start.md"
+    section.write_text(original)
+    out = write_resolved_manuscript_tree(tmp_path, {"CAPTION": "Plot"})
+    text = (out / section.name).read_text()
+    assert text == (
+        "![Plot](../figures/chart.png){#fig:chart}\n"
+        "[bibliography](../manuscript/references.bib)\n" + other
+    )
+    assert section.read_text() == original
+    web = tmp_path / "output/web"
+    web.mkdir()
+    assert (out / "references.bib").read_bytes() == (source / "references.bib").read_bytes()
+    for directory in (out, web):
+        assert (directory / "../figures/chart.png").samefile(figures / "chart.png")
+        assert (directory / "../manuscript/references.bib").samefile(out / "references.bib")
+
+
+def test_custom_hydration_directory_and_legacy_image_destinations(tmp_path):
+    source = tmp_path / "docs/manuscript"
+    source.mkdir(parents=True)
+    (source / "references.bib").write_text("% custom")
+    (source / "01_start.md").write_text("![plot](../output/figures/chart.png#detail) [refs](references.bib)")
+    out = write_resolved_manuscript_tree(tmp_path, {}, tmp_path / "build/local/local preview")
+    assert (out / "01_start.md").read_text() == (
+        "![plot](../../../output/figures/chart.png#detail) [refs](../local%20preview/references.bib)"
+    )
+
+
+def test_standard_record_scholarship_link():
+    intro = PROJECT_ROOT / "docs/manuscript/standard_record/02_introduction.md"
+    links = re.findall(r"\]\(([^)]*SCHOLARSHIP\.md)\)", intro.read_text())
+    assert len(links) == 1
+    assert (intro.parent / links[0]).samefile(PROJECT_ROOT / "docs/SCHOLARSHIP.md")

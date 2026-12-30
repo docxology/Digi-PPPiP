@@ -3,10 +3,25 @@
   "@type": "SoftwareSourceCode",
   "name": "Digi-PPPiP",
   "description": "Digi-PPPiP studies how two partners interact through a shared drawing surface. The repository contains the research manuscript, deterministic computational illustrations, and a React and Socket.IO demonstration. The illustrations and dashboard values are simulated.",
-  "version": "1.0.0",
-  "license": "https://spdx.org/licenses/Apache-2.0",
+  "version": "2026.12.30",
+  "license": "https://spdx.org/licenses/MIT",
   "codeRepository": "https://github.com/docxology/Digi-PPPiP",
   "author": [
+    {
+      "@type": "Person",
+      "givenName": "Siddhant",
+      "familyName": "Shrivastava"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Evelyn C.",
+      "familyName": "Goh"
+    },
+    {
+      "@type": "Person",
+      "givenName": "Alexandra",
+      "familyName": "Mikhailova"
+    },
     {
       "@type": "Person",
       "givenName": "Daniel Ari",

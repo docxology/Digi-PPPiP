@@ -1,10 +1,8 @@
 cff-version: 1.2.0
-message: "If you use this work, please cite it as below."
+message: "Cite the published paper using the preferred citation. The software uses a separate calendar version."
 type: software
 title: "Digi-PPPiP"
-version: 1.0.0
-date-released: "2026-08-06"
-doi: 10.5281/zenodo.21815705
+version: "2026.12.30"
 authors:
   - family-names: Shrivastava
     given-names: Siddhant
@@ -34,3 +32,30 @@ keywords:
   - narrative information theory
   - reproducible research
 license: MIT
+preferred-citation:
+  type: report
+  title: "DigiPPPiP: Digital Partner Pen Play in Parallel"
+  year: 2026
+  version: "1.0.0"
+  date-released: "2026-08-06"
+  doi: "10.5281/zenodo.21815705"
+  authors:
+    - family-names: Shrivastava
+      given-names: Siddhant
+      email: siddhant_shrivastava@mymail.sutd.edu.sg
+      affiliation: "Singapore University of Technology and Design"
+      orcid: "https://orcid.org/0000-0002-9688-4730"
+    - family-names: Goh
+      given-names: Evelyn C.
+      email: e0983111@u.nus.edu
+      affiliation: "National University of Singapore"
+      orcid: "https://orcid.org/0000-0001-7182-3950"
+    - family-names: Mikhailova
+      given-names: Alexandra
+      email: alexandra@activeinference.institute
+      affiliation: "Active Inference Institute"
+    - family-names: Friedman
+      given-names: Daniel Ari
+      email: daniel@activeinference.institute
+      affiliation: "Active Inference Institute"
+      orcid: "https://orcid.org/0000-0001-6232-9096"
